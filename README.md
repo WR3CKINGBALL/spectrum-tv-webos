@@ -69,6 +69,26 @@ in 2020-2022 syntax that Chrome 53 (2016) rejects. So:
 Video, DRM licences, sign-in and Spectrum's APIs go straight to Spectrum. Only `.js` files
 pass through the helper, and nothing touches or bypasses the DRM.
 
+## Install from a release
+
+You need a 2019-2020 LG TV with webOS 4 that's rooted, with the
+[Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) and its SSH server on.
+
+1. From the [latest release](https://github.com/WR3CKINGBALL/spectrum-tv-webos/releases/latest),
+   download `org.local.spectrumtv_<version>_all.ipk` and `tv_install.sh`.
+2. In a terminal in the download folder (Windows 10/11, macOS or Linux), with your TV's IP
+   address (the root password is `alpine` unless you changed it):
+   ```sh
+   scp org.local.spectrumtv_0.1.20_all.ipk root@<tv-ip>:/tmp/spectrumtv.ipk
+   scp tv_install.sh root@<tv-ip>:/tmp/tv_install.sh
+   ssh root@<tv-ip> sh /tmp/tv_install.sh
+   ```
+   It should print `install: installed`.
+3. Reboot the TV once, then open **Spectrum TV** from the app list and sign in.
+
+Use `tv_install.sh` rather than installing the `.ipk` some other way: it also puts the two boot
+scripts in place (see "How it works"), and without them the app can't start or sign in.
+
 ## Build and install
 
 Needs Python 3, Node 22, PuTTY (`plink`) and Git Bash on the PC. The TV must be rooted, with
