@@ -1,0 +1,5 @@
+# Everything here runs on the TV (Linux) or is packed into its installer: keep Unix line endings
+# on every platform, or the TV's shell scripts break.
+* text=auto eol=lf
+*.png binary
+vendor/esbuild-linux-arm binary

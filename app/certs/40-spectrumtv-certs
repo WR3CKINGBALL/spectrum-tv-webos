@@ -1,0 +1,35 @@
+#!/bin/sh
+# Spectrum TV: add newer root certificates (from Mozilla's CA list) to this TV's trust store.
+#
+# The TV's built-in list (/etc/ssl/certs, read-only) is years old and lacks authorities that
+# current sites use; e.g. Spectrum's sign-in fraud check (pov.spectrum.net, GlobalSign Root R46)
+# can't load, so sign-in never finishes. This copies the list to /var/lib/spectrumtv/ssl-certs,
+# adds the extra roots (nothing removed) and mounts the copy over /etc/ssl/certs.
+# Installed as /var/lib/webosbrew/init.d/40-spectrumtv-certs so the Homebrew Channel runs it at boot.
+# Undo: delete that file and reboot.
+EXTRA=/media/developer/apps/usr/palm/applications/org.local.spectrumtv/certs/extra-roots.pem
+DST=/var/lib/spectrumtv/ssl-certs
+
+[ -f "$EXTRA" ] || exit 0                       # app uninstalled: do nothing
+if grep -q ' /etc/ssl/certs ' /proc/mounts; then umount /etc/ssl/certs || exit 1; fi
+
+rm -rf "$DST"
+mkdir -p "$DST"
+cp -a /etc/ssl/certs/. "$DST/" || exit 1
+
+# one file per extra root, plus the <hash>.N links OpenSSL looks certificates up by
+awk -v dir="$DST" '
+  /-----BEGIN CERTIFICATE-----/ { n++; f = sprintf("%s/spectrumtv-extra-%03d.pem", dir, n); inside = 1 }
+  inside { print > f }
+  /-----END CERTIFICATE-----/ { close(f); inside = 0 }
+' "$EXTRA"
+for f in "$DST"/spectrumtv-extra-*.pem; do
+  h=$(openssl x509 -hash -noout -in "$f" 2>/dev/null) || continue
+  i=0
+  while [ -e "$DST/$h.$i" ]; do i=$((i + 1)); done
+  ln -s "$(basename "$f")" "$DST/$h.$i"
+done
+# and the single-file bundle
+grep -v '^#' "$EXTRA" >> "$DST/ca-certificates.crt"
+
+mount --bind "$DST" /etc/ssl/certs

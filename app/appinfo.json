@@ -1,0 +1,20 @@
+{
+  "id": "org.local.spectrumtv",
+  "version": "0.1.20",
+  "vendor": "local",
+  "type": "web",
+  "main": "index.html",
+  "title": "Spectrum TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#0b2545",
+  "bgColor": "#000000",
+  "resolution": "1920x1080",
+  "trustLevel": "netcast",
+  "privilegedJail": true,
+  "disableBackHistoryAPI": true,
+  "vendorExtension": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36",
+    "allowCrossDomain": true
+  }
+}

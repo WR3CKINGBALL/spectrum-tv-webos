@@ -1,0 +1,4 @@
+#!/bin/sh
+# Spectrum TV: start the app's helper server at boot (the app can't start it itself).
+S=/media/developer/apps/usr/palm/applications/org.local.spectrumtv/server/start.sh
+[ -f "$S" ] && sh "$S" >/dev/null 2>&1 &

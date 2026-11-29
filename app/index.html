@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Spectrum TV</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #e8eef6; font-family: "LG Smart UI", sans-serif; }
+  .wrap { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; text-align: center; }
+  .title { font-size: 56px; font-weight: 600; margin-bottom: 20px; }
+  #status { font-size: 28px; opacity: .75; max-width: 1400px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">Spectrum TV</div>
+  <div id="status">Starting&hellip;</div>
+</div>
+<script>
+/* Launcher: make sure the helper server is running, then open Spectrum's web player.
+   This page runs from the app folder, so it can call TV services; the Spectrum page can't. */
+(function () {
+  var SERVER = 'http://127.0.0.1:8765';
+  var SPECTRUM = 'https://watch.spectrum.net/';
+  var appDir = decodeURIComponent(location.pathname).replace(/\/[^\/]*$/, '');
+
+  function status(text) { document.getElementById('status').textContent = text; }
+
+  function health(cb) {
+    var x = new XMLHttpRequest();
+    x.open('GET', SERVER + '/health', true);
+    x.timeout = 1500;
+    x.onload = function () { cb(x.status === 200); };
+    x.onerror = x.ontimeout = function () { cb(false); };
+    x.send();
+  }
+
+  function exec(command, cb) {
+    try {
+      var bridge = window._spxBridge = new PalmServiceBridge();
+      bridge.onservicecallback = function (msg) {
+        var r;
+        try { r = JSON.parse(msg); } catch (e) { r = { returnValue: false, errorText: String(msg) }; }
+        cb(r);
+      };
+      bridge.call('luna://org.webosbrew.hbchannel.service/exec', JSON.stringify({ command: command }));
+    } catch (e) {
+      cb({ returnValue: false, errorText: String(e) });
+    }
+  }
+
+  function open() {
+    status('Opening Spectrum…');
+    location.replace(SPECTRUM);
+  }
+
+  // The helper normally starts at boot (/var/lib/webosbrew/init.d/41-spectrumtv-helper). If it
+  // isn't up yet, try starting it through the Homebrew Channel (only possible when this page has
+  // PalmServiceBridge), and keep waiting up to a minute either way.
+  function waitForHelper(note) {
+    var tries = 0;
+    (function poll() {
+      health(function (up) {
+        if (up) return open();
+        if (++tries > 120) {
+          return status('The Spectrum TV helper isn’t running. Restart the TV, or run server/start.sh over SSH. ' + (note || ''));
+        }
+        setTimeout(poll, 500);
+      });
+    })();
+  }
+
+  health(function (ok) {
+    if (ok) return open();
+    status('Starting the helper…');
+    if (typeof PalmServiceBridge === 'undefined') return waitForHelper();
+    exec('sh "' + appDir + '/server/start.sh"', function (r) {
+      waitForHelper(r.returnValue === false ? (r.errorText || r.stderrString || '') : '');
+    });
+  });
+})();
+</script>
+</body>
+</html>

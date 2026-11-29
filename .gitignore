@@ -1,0 +1,16 @@
+# build output (publish installers as GitHub release files instead)
+dist/
+
+# your TV's address, password and SSH host key
+tools/tv.env
+
+# packages for the PC-side tools (npm i in tools/)
+node_modules/
+
+# logs, screenshots and scratch files from debugging
+*.log
+*.png
+!app/icon.png
+!app/largeIcon.png
+.DS_Store
+Thumbs.db

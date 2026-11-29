@@ -1,0 +1,10 @@
+{
+  "name": "spectrum-tv-tools",
+  "private": true,
+  "description": "Packages for tools/make_polyfills.mjs and tools/debug/minver.js. Run `npm i` in this folder when you need them.",
+  "dependencies": {
+    "acorn": "^8.19.0",
+    "core-js-builder": "^3.51.0",
+    "esbuild": "^0.28.2"
+  }
+}
